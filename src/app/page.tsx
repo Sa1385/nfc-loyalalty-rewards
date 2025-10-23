@@ -13,7 +13,13 @@ import {
   Sparkles,
   BarChart3,
   CreditCard,
-  Award
+  Award,
+  Wallet,
+  Bell,
+  Globe,
+  QrCode,
+  Coins,
+  Brain
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -174,22 +180,22 @@ export default function Home() {
               color: 'from-orange-500 to-red-500',
             },
             {
-              icon: TrendingUp,
-              title: 'Performance Optimized',
-              description: 'MongoDB indexing and in-memory caching result in 40% reduction in API latency.',
-              color: 'from-green-500 to-emerald-500',
+              icon: Wallet,
+              title: 'Digital Wallet Integration',
+              description: 'Connect Apple Pay, Google Pay, and Samsung Pay for seamless contactless payment management.',
+              color: 'from-emerald-500 to-teal-500',
+            },
+            {
+              icon: Brain,
+              title: 'AI-Powered Insights',
+              description: 'Machine learning recommendations for personalized rewards and spending pattern analysis.',
+              color: 'from-pink-500 to-rose-500',
             },
             {
               icon: Shield,
               title: 'Secure Authentication',
               description: 'JWT-based authentication and role-based access control for customers and merchants.',
               color: 'from-indigo-500 to-blue-500',
-            },
-            {
-              icon: Gift,
-              title: 'Flexible Rewards',
-              description: 'Dynamic redemption system with multiple reward tiers and exclusive benefits.',
-              color: 'from-pink-500 to-rose-500',
             },
           ].map((feature, index) => (
             <motion.div
@@ -213,6 +219,101 @@ export default function Home() {
             </motion.div>
           ))}
         </div>
+      </section>
+
+      {/* Future Integrations Section */}
+      <section className="container mx-auto px-4 py-20">
+        <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 mb-6">
+              <Sparkles className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-semibold text-transparent bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text">
+                Coming Soon
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold mb-4">Future Integrations</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Expanding capabilities to create the ultimate loyalty ecosystem
+            </p>
+          </motion.div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            {
+              icon: Bell,
+              title: 'Push Notifications',
+              description: 'Real-time alerts for points earned, rewards available, and exclusive offers near you.',
+              color: 'from-violet-500 to-purple-500',
+              status: 'Q2 2025'
+            },
+            {
+              icon: QrCode,
+              title: 'QR Code Fallback',
+              description: 'Alternative authentication method for devices without NFC support.',
+              color: 'from-cyan-500 to-blue-500',
+              status: 'Q3 2025'
+            },
+            {
+              icon: Globe,
+              title: 'Multi-Language Support',
+              description: 'Localization for global markets with support for 15+ languages and currencies.',
+              color: 'from-orange-500 to-amber-500',
+              status: 'Q3 2025'
+            },
+            {
+              icon: Coins,
+              title: 'Cryptocurrency Rewards',
+              description: 'Convert loyalty points to crypto tokens and participate in blockchain-based rewards.',
+              color: 'from-yellow-500 to-orange-500',
+              status: 'Q4 2025'
+            },
+          ].map((integration, index) => (
+            <motion.div
+              key={integration.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+            >
+              <Card className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-primary/20 relative overflow-hidden group">
+                <div className="absolute top-4 right-4 z-10">
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 border border-blue-500/20">
+                    {integration.status}
+                  </span>
+                </div>
+                <CardHeader>
+                  <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${integration.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                    <integration.icon className="h-6 w-6 text-white" />
+                  </div>
+                  <CardTitle>{integration.title}</CardTitle>
+                  <CardDescription className="text-base">
+                    {integration.description}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mt-12"
+        >
+          <p className="text-muted-foreground mb-4">
+            Have a feature request or integration idea?
+          </p>
+          <Button variant="outline" size="lg" className="group">
+            Share Your Ideas
+            <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+          </Button>
+        </motion.div>
       </section>
 
       {/* Role Selection CTA */}

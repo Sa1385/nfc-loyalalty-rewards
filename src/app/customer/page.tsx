@@ -20,13 +20,26 @@ import {
   Target,
   Zap,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Wallet,
+  Plus,
+  Trash2,
+  Check,
+  Brain,
+  Lightbulb,
+  X,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Link from 'next/link';
 
 interface LoyaltyData {
@@ -75,13 +88,41 @@ interface DashboardStats {
   favoriteCategory: string;
 }
 
+interface DigitalWallet {
+  id: number;
+  userId: number;
+  walletType: string;
+  walletToken: string;
+  lastFourDigits: string;
+  isPrimary: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface AIInsight {
+  id: number;
+  userId: number;
+  insightType: string;
+  title: string;
+  description: string;
+  actionItems: string;
+  confidenceScore: number;
+  priority: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export default function CustomerPortal() {
   const [loyaltyData, setLoyaltyData] = useState<LoyaltyData | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [analytics, setAnalytics] = useState<CustomerAnalytics | null>(null);
   const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+  const [wallets, setWallets] = useState<DigitalWallet[]>([]);
+  const [insights, setInsights] = useState<AIInsight[]>([]);
   const [loading, setLoading] = useState(true);
+  const [addWalletOpen, setAddWalletOpen] = useState(false);
+  const [newWallet, setNewWallet] = useState({ walletType: '', lastFourDigits: '' });
 
   useEffect(() => {
     fetchCustomerData();
@@ -89,24 +130,29 @@ export default function CustomerPortal() {
 
   const fetchCustomerData = async () => {
     try {
-      const [loyaltyRes, transactionsRes, rewardsRes, analyticsRes] = await Promise.all([
+      const [loyaltyRes, transactionsRes, rewardsRes, analyticsRes, walletsRes, insightsRes] = await Promise.all([
         fetch('/api/loyalty/points', { headers: { 'x-user-id': '1' } }),
         fetch('/api/transactions?userId=1&limit=10'),
         fetch('/api/rewards'),
-        fetch('/api/analytics?type=customer&userId=1')
+        fetch('/api/analytics?type=customer&userId=1'),
+        fetch('/api/wallets?userId=1'),
+        fetch('/api/insights?userId=1&limit=10')
       ]);
 
       const loyaltyData = await loyaltyRes.json();
       const transactionsData = await transactionsRes.json();
       const rewardsData = await rewardsRes.json();
       const analyticsData = await analyticsRes.json();
+      const walletsData = await walletsRes.json();
+      const insightsData = await insightsRes.json();
 
       setLoyaltyData(loyaltyData);
       setTransactions(transactionsData.transactions);
       setRewards(rewardsData.rewards);
       setAnalytics(analyticsData);
+      setWallets(walletsData.wallets || []);
+      setInsights(insightsData.data || []);
       
-      // Calculate dashboard stats
       calculateDashboardStats(transactionsData.transactions, analyticsData);
     } catch (error) {
       console.error('Failed to fetch customer data:', error);
@@ -206,6 +252,121 @@ export default function CustomerPortal() {
     return { name: 'Silver', pointsNeeded: 500 - lifetimePoints };
   };
 
+  const handleAddWallet = async () => {
+    if (!newWallet.walletType || !newWallet.lastFourDigits || newWallet.lastFourDigits.length !== 4) {
+      alert('Please fill in all fields correctly');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/wallets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: 1,
+          walletType: newWallet.walletType,
+          walletToken: `tok_${Math.random().toString(36).substring(2, 15)}`,
+          lastFourDigits: newWallet.lastFourDigits,
+          isPrimary: wallets.length === 0
+        })
+      });
+
+      if (response.ok) {
+        setAddWalletOpen(false);
+        setNewWallet({ walletType: '', lastFourDigits: '' });
+        fetchCustomerData();
+      }
+    } catch (error) {
+      console.error('Failed to add wallet:', error);
+    }
+  };
+
+  const handleDeleteWallet = async (walletId: number) => {
+    try {
+      const response = await fetch(`/api/wallets?id=${walletId}`, { method: 'DELETE' });
+      if (response.ok) {
+        fetchCustomerData();
+      }
+    } catch (error) {
+      console.error('Failed to delete wallet:', error);
+    }
+  };
+
+  const handleSetPrimaryWallet = async (walletId: number) => {
+    try {
+      const response = await fetch(`/api/wallets/${walletId}/primary`, { method: 'PUT' });
+      if (response.ok) {
+        fetchCustomerData();
+      }
+    } catch (error) {
+      console.error('Failed to set primary wallet:', error);
+    }
+  };
+
+  const handleMarkInsightRead = async (insightId: number) => {
+    try {
+      const response = await fetch(`/api/insights/${insightId}/read`, { method: 'PUT' });
+      if (response.ok) {
+        fetchCustomerData();
+      }
+    } catch (error) {
+      console.error('Failed to mark insight as read:', error);
+    }
+  };
+
+  const handleGenerateInsights = async () => {
+    try {
+      const response = await fetch('/api/insights/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: 1 })
+      });
+      if (response.ok) {
+        fetchCustomerData();
+      }
+    } catch (error) {
+      console.error('Failed to generate insights:', error);
+    }
+  };
+
+  const getWalletIcon = (type: string) => {
+    switch (type) {
+      case 'apple_pay': return '🍎';
+      case 'google_pay': return '📱';
+      case 'samsung_pay': return '📲';
+      default: return '💳';
+    }
+  };
+
+  const getWalletName = (type: string) => {
+    switch (type) {
+      case 'apple_pay': return 'Apple Pay';
+      case 'google_pay': return 'Google Pay';
+      case 'samsung_pay': return 'Samsung Pay';
+      default: return type;
+    }
+  };
+
+  const getInsightIcon = (type: string) => {
+    switch (type) {
+      case 'spending_pattern': return <BarChart3 className="h-5 w-5" />;
+      case 'reward_recommendation': return <Gift className="h-5 w-5" />;
+      case 'savings_opportunity': return <DollarSign className="h-5 w-5" />;
+      case 'tier_progress': return <Trophy className="h-5 w-5" />;
+      case 'merchant_suggestion': return <ShoppingBag className="h-5 w-5" />;
+      default: return <Lightbulb className="h-5 w-5" />;
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'from-red-500 to-orange-500';
+      case 'medium': return 'from-yellow-500 to-amber-500';
+      case 'low': return 'from-blue-500 to-cyan-500';
+      default: return 'from-gray-500 to-slate-500';
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -215,6 +376,7 @@ export default function CustomerPortal() {
   }
 
   const nextTier = getNextTier();
+  const unreadInsights = insights.filter(i => !i.isRead);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-purple-950/20 dark:via-pink-950/20 dark:to-blue-950/20">
@@ -293,11 +455,20 @@ export default function CustomerPortal() {
         </motion.div>
 
         <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-4">
+          <TabsList className="grid w-full max-w-3xl grid-cols-6">
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+            <TabsTrigger value="insights" className="relative">
+              Insights
+              {unreadInsights.length > 0 && (
+                <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-red-500">
+                  {unreadInsights.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="wallets">Wallets</TabsTrigger>
             <TabsTrigger value="rewards">Rewards</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
-            <TabsTrigger value="insights">Analytics</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
           {/* Dashboard Tab */}
@@ -548,6 +719,228 @@ export default function CustomerPortal() {
             </Card>
           </TabsContent>
 
+          {/* AI Insights Tab */}
+          <TabsContent value="insights" className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                  <Brain className="h-6 w-6" />
+                  AI-Powered Insights
+                </h2>
+                <p className="text-muted-foreground">Personalized recommendations based on your spending</p>
+              </div>
+              <Button onClick={handleGenerateInsights} className="gap-2">
+                <Sparkles className="h-4 w-4" />
+                Generate New Insights
+              </Button>
+            </div>
+
+            <div className="grid gap-4">
+              {insights.map((insight, index) => (
+                <motion.div
+                  key={insight.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card className={`relative overflow-hidden ${insight.isRead ? 'opacity-60' : ''}`}>
+                    <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${getPriorityColor(insight.priority)}`} />
+                    
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start gap-3 flex-1">
+                          <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${getPriorityColor(insight.priority)} flex items-center justify-center text-white`}>
+                            {getInsightIcon(insight.insightType)}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <CardTitle className="text-lg">{insight.title}</CardTitle>
+                              {!insight.isRead && (
+                                <Badge variant="secondary" className="text-xs">New</Badge>
+                              )}
+                            </div>
+                            <CardDescription>{insight.description}</CardDescription>
+                            
+                            <div className="flex items-center gap-3 mt-3">
+                              <Badge variant="outline" className="capitalize">{insight.insightType.replace('_', ' ')}</Badge>
+                              <Badge variant="outline" className="capitalize">{insight.priority} Priority</Badge>
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <CheckCircle2 className="h-3 w-3" />
+                                {(insight.confidenceScore * 100).toFixed(0)}% confidence
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {!insight.isRead && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleMarkInsightRead(insight.id)}
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </CardHeader>
+                    
+                    <CardContent>
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold">Suggested Actions:</p>
+                        <div className="grid gap-2">
+                          {JSON.parse(insight.actionItems).map((action: string, idx: number) => (
+                            <div key={idx} className="flex items-center gap-2 text-sm">
+                              <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                              <span>{action}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+
+              {insights.length === 0 && (
+                <Card className="p-12 text-center">
+                  <Brain className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold mb-2">No insights yet</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Generate AI-powered insights based on your spending patterns
+                  </p>
+                  <Button onClick={handleGenerateInsights} className="gap-2">
+                    <Sparkles className="h-4 w-4" />
+                    Generate Insights
+                  </Button>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Digital Wallets Tab */}
+          <TabsContent value="wallets" className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                  <Wallet className="h-6 w-6" />
+                  Payment Methods
+                </h2>
+                <p className="text-muted-foreground">Manage your digital wallets</p>
+              </div>
+              
+              <Dialog open={addWalletOpen} onOpenChange={setAddWalletOpen}>
+                <DialogTrigger asChild>
+                  <Button className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Add Wallet
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Payment Method</DialogTitle>
+                    <DialogDescription>Connect a new digital wallet to your account</DialogDescription>
+                  </DialogHeader>
+                  
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Wallet Type</Label>
+                      <Select value={newWallet.walletType} onValueChange={(value) => setNewWallet({...newWallet, walletType: value})}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select wallet type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="apple_pay">🍎 Apple Pay</SelectItem>
+                          <SelectItem value="google_pay">📱 Google Pay</SelectItem>
+                          <SelectItem value="samsung_pay">📲 Samsung Pay</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Last 4 Digits</Label>
+                      <Input
+                        placeholder="1234"
+                        maxLength={4}
+                        value={newWallet.lastFourDigits}
+                        onChange={(e) => setNewWallet({...newWallet, lastFourDigits: e.target.value.replace(/\D/g, '')})}
+                      />
+                    </div>
+                  </div>
+                  
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setAddWalletOpen(false)}>Cancel</Button>
+                    <Button onClick={handleAddWallet}>Add Wallet</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {wallets.map((wallet, index) => (
+                <motion.div
+                  key={wallet.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card className={`relative ${wallet.isPrimary ? 'border-2 border-primary' : ''}`}>
+                    {wallet.isPrimary && (
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-gradient-to-r from-blue-500 to-purple-500">Primary</Badge>
+                      </div>
+                    )}
+                    
+                    <CardContent className="pt-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="text-4xl">{getWalletIcon(wallet.walletType)}</div>
+                          <div>
+                            <p className="font-semibold">{getWalletName(wallet.walletType)}</p>
+                            <p className="text-sm text-muted-foreground">•••• {wallet.lastFourDigits}</p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        {!wallet.isPrimary && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleSetPrimaryWallet(wallet.id)}
+                            className="flex-1"
+                          >
+                            Set as Primary
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteWallet(wallet.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+
+              {wallets.length === 0 && (
+                <Card className="col-span-2 p-12 text-center">
+                  <Wallet className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold mb-2">No payment methods</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Add your first digital wallet to get started
+                  </p>
+                  <Button onClick={() => setAddWalletOpen(true)} className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Add Wallet
+                  </Button>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+
           {/* Rewards Tab */}
           <TabsContent value="rewards">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -655,8 +1048,8 @@ export default function CustomerPortal() {
             </Card>
           </TabsContent>
 
-          {/* Analytics Tab (formerly Insights) */}
-          <TabsContent value="insights" className="space-y-6">
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
               {/* Spending Trends */}
               <Card>

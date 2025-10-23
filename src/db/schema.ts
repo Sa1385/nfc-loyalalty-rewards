@@ -42,3 +42,27 @@ export const rewards = sqliteTable('rewards', {
   available: integer('available', { mode: 'boolean' }).notNull().default(true),
   createdAt: text('created_at').notNull(),
 });
+
+export const digitalWallets = sqliteTable('digital_wallets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  walletType: text('wallet_type').notNull(),
+  walletToken: text('wallet_token').notNull(),
+  lastFourDigits: text('last_four_digits').notNull(),
+  isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const aiInsights = sqliteTable('ai_insights', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  insightType: text('insight_type').notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  actionItems: text('action_items').notNull(),
+  confidenceScore: real('confidence_score').notNull(),
+  priority: text('priority').notNull(),
+  isRead: integer('is_read', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
