@@ -309,7 +309,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 👥 Authors
 
-- Your Name - Initial work
+-Saini Patro
 
 ## 🙏 Acknowledgments
 
@@ -317,3 +317,4 @@ This project is open source and available under the [MIT License](LICENSE).
 - UI components from [Shadcn/UI](https://ui.shadcn.com/)
 - Database powered by [Turso](https://turso.tech/)
 - Icons by [Lucide](https://lucide.dev/)
+
