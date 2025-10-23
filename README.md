@@ -7,48 +7,48 @@ A full-stack web application that simulates an NFC (Near Field Communication)-ba
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)
 
-## ?? Overview
+## 🎯 Overview
 
 TapRewards enhances customer engagement and transaction efficiency in retail environments by leveraging modern web technologies and NFC simulation APIs. The platform provides real-time reward management, transaction analytics, and a seamless user experience for both customers and merchants.
 
-## ? Features
+## ✨ Features
 
-### ?? NFC Simulation
+### 🎴 NFC Simulation
 - Virtual NFC tag detection for quick and secure customer identification
 - Simulated tap-and-pay interactions during checkout
 - Real-time customer recognition and transaction processing
 
-### ?? Loyalty Rewards System
-- **Multi-tier membership**: Bronze ? Silver ? Gold ? Platinum
+### 🏆 Loyalty Rewards System
+- **Multi-tier membership**: Bronze → Silver → Gold → Platinum
 - Automated point calculation and allocation based on transactions
 - Dynamic reward catalog with 200-3000 point redemptions
 - Progress tracking to next membership tier
 
-### ?? Customer Portal
+### 📊 Customer Portal
 - **Dashboard**: Key metrics, spending trends, monthly activity
 - **Rewards Catalog**: Browse and redeem available rewards
 - **Transaction History**: Complete purchase and redemption records
 - **Analytics**: Spending by category, points activity, monthly trends
 
-### ?? Merchant Dashboard
+### 🏪 Merchant Dashboard
 - Transaction monitoring and management
 - Customer analytics and insights
 - Reward inventory management
 - Revenue tracking and reporting
 
-### ?? Authentication & Security
+### 🔐 Authentication & Security
 - Bcrypt password hashing
 - JWT-based session management
 - Role-based access control (Customer/Merchant)
 - Secure API route protection
 
-### ? Performance Optimization
+### ⚡ Performance Optimization
 - Turso database with Drizzle ORM
 - Optimized API routes with efficient queries
 - Real-time data synchronization
 - Responsive UI with loading and error states
 
-## ??? Tech Stack
+## 🛠️ Tech Stack
 
 **Frontend:**
 - Next.js 15 (App Router)
@@ -69,35 +69,35 @@ TapRewards enhances customer engagement and transaction efficiency in retail env
 - ESLint
 - PostCSS
 
-## ?? Project Structure
+## 📁 Project Structure
 
 ```
-??? src/
-?   ??? app/
-?   ?   ??? api/              # API route handlers
-?   ?   ?   ??? db/           # Database API routes
-?   ?   ?   ?   ??? auth/     # Authentication endpoints
-?   ?   ?   ?   ??? transactions/ # Transaction management
-?   ?   ?   ?   ??? loyalty/  # Loyalty points & redemption
-?   ?   ?   ?   ??? rewards/  # Rewards catalog
-?   ?   ?   ?   ??? analytics/ # Analytics data
-?   ?   ?   ??? nfc/          # NFC simulation endpoints
-?   ?   ?   ??? ...           # Legacy API routes
-?   ?   ??? customer/         # Customer portal page
-?   ?   ??? merchant/         # Merchant dashboard page
-?   ?   ??? page.tsx          # Homepage
-?   ??? components/
-?   ?   ??? ui/               # Shadcn UI components
-?   ??? db/
-?   ?   ??? schema.ts         # Database schema definitions
-?   ?   ??? index.ts          # Database connection
-?   ?   ??? seeds/            # Database seeders
-?   ??? lib/                  # Utility functions
-??? drizzle/                  # Database migrations
-??? public/                   # Static assets
+├── src/
+│   ├── app/
+│   │   ├── api/              # API route handlers
+│   │   │   ├── db/           # Database API routes
+│   │   │   │   ├── auth/     # Authentication endpoints
+│   │   │   │   ├── transactions/ # Transaction management
+│   │   │   │   ├── loyalty/  # Loyalty points & redemption
+│   │   │   │   ├── rewards/  # Rewards catalog
+│   │   │   │   └── analytics/ # Analytics data
+│   │   │   ├── nfc/          # NFC simulation endpoints
+│   │   │   └── ...           # Legacy API routes
+│   │   ├── customer/         # Customer portal page
+│   │   ├── merchant/         # Merchant dashboard page
+│   │   └── page.tsx          # Homepage
+│   ├── components/
+│   │   └── ui/               # Shadcn UI components
+│   ├── db/
+│   │   ├── schema.ts         # Database schema definitions
+│   │   ├── index.ts          # Database connection
+│   │   └── seeds/            # Database seeders
+│   └── lib/                  # Utility functions
+├── drizzle/                  # Database migrations
+└── public/                   # Static assets
 ```
 
-## ??? Database Schema
+## 🗄️ Database Schema
 
 ### Users Table
 ```typescript
@@ -145,7 +145,7 @@ TapRewards enhances customer engagement and transaction efficiency in retail env
 - createdAt (timestamp)
 ```
 
-## ?? API Routes
+## 🔌 API Routes
 
 ### Authentication
 - `POST /api/db/auth/register` - Register new user
@@ -169,7 +169,7 @@ TapRewards enhances customer engagement and transaction efficiency in retail env
 ### NFC Simulation
 - `POST /api/nfc/tap` - Simulate NFC tap transaction
 
-## ?? Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 - Node.js 18+ or Bun
@@ -224,7 +224,7 @@ bun dev
 7. **Open your browser**
 Navigate to [http://localhost:3000](http://localhost:3000)
 
-## ?? Database Management
+## 📊 Database Management
 
 Access the **Database Studio** tab at the top right of the application (next to "Analytics") to:
 - View all tables
@@ -232,7 +232,7 @@ Access the **Database Studio** tab at the top right of the application (next to 
 - Inspect relationships
 - Monitor database performance
 
-## ?? Usage
+## 🎮 Usage
 
 ### Customer Portal
 1. Navigate to `/customer` to access the customer dashboard
@@ -254,7 +254,7 @@ Access the **Database Studio** tab at the top right of the application (next to 
 2. Simulate contactless payment transactions
 3. Automatically earn loyalty points on purchases
 
-## ?? Demo Data
+## 🧪 Demo Data
 
 The seeded database includes:
 - **4 demo users**: 3 customers (with NFC IDs) and 1 merchant
@@ -268,7 +268,7 @@ The seeded database includes:
 - Tier: Silver (500 points)
 - NFC ID: nfc_john_123
 
-## ?? Design System
+## 🎨 Design System
 
 The application uses a modern design system with:
 - **Tailwind CSS v4** with custom design tokens
@@ -277,7 +277,7 @@ The application uses a modern design system with:
 - **Responsive design** for all screen sizes
 - **Smooth animations** with Framer Motion
 
-## ?? Security Features
+## 🔒 Security Features
 
 - Bcrypt password hashing (10 rounds)
 - Secure session management
@@ -285,7 +285,7 @@ The application uses a modern design system with:
 - Role-based access control
 - Input validation and sanitization
 
-## ?? Performance
+## 📈 Performance
 
 - **Optimized database queries** with Drizzle ORM
 - **Efficient data fetching** with parallel API calls
@@ -293,7 +293,7 @@ The application uses a modern design system with:
 - **Lazy loading** for heavy components
 - **Code splitting** for faster page loads
 
-## ?? Contributing
+## 🤝 Contributing
 
 Contributions are welcome! Please follow these steps:
 
@@ -303,19 +303,17 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## ?? License
+## 📝 License
 
 This project is open source and available under the [MIT License](LICENSE).
 
-## ?? Authors
+## 👥 Authors
 
-- Saini Patro
+- Your Name - Initial work
 
-## ?? Acknowledgments
+## 🙏 Acknowledgments
 
 - Built with [Next.js](https://nextjs.org/)
 - UI components from [Shadcn/UI](https://ui.shadcn.com/)
 - Database powered by [Turso](https://turso.tech/)
 - Icons by [Lucide](https://lucide.dev/)
-
----
